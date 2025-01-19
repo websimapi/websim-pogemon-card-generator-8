@@ -1,3 +1,5 @@
+import { getDB } from './db.js';
+
 const pogepalace = new WebsimSocket();
 
 export async function sendToPoGePalace(cardData) {
@@ -12,6 +14,7 @@ export async function sendToPoGePalace(cardData) {
     
     // Update local IndexDB record with backup URL
     if (cardData.id) {
+      const db = getDB(); // Get database reference
       const transaction = db.transaction(['cards'], 'readwrite');
       const store = transaction.objectStore('cards');
       const request = store.get(cardData.id);
@@ -25,7 +28,7 @@ export async function sendToPoGePalace(cardData) {
       };
     }
     
-    // Create a new record in the PoGePalace collection with both URLs
+    // Create a new record in the PoGePalace collection
     const pogeRecord = await pogepalace.collection('pogemon').create({
       name: cardData.name,
       description: cardData.description,
@@ -37,6 +40,18 @@ export async function sendToPoGePalace(cardData) {
       origin_trainer: pogepalace.party.client.username
     });
     
+    // Log the newly created record
+    console.log('New PoGePalace record created:', pogeRecord);
+
+    // Get all records from PoGePalace and log them
+    const allPogemons = await pogepalace.collection('pogemon').getList();
+    console.log('Current PoGePalace collection:', allPogemons);
+
+    // Subscribe to changes in the PoGePalace collection
+    pogepalace.collection('pogemon').subscribe((pogemons) => {
+      console.log('PoGePalace collection updated:', pogemons);
+    });
+
     return pogeRecord;
   } catch (error) {
     console.error('Error sending to PoGePalace:', error);
