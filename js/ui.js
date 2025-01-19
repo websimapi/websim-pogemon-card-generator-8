@@ -6,6 +6,12 @@ import { sendToPoGePalace } from './palace.js';
 import { displayFilteredCards } from './collection.js';
 
 export async function createCollectionViewer() {
+  // First remove any existing viewer
+  const existingViewer = document.querySelector('.collection-viewer');
+  if (existingViewer) {
+    existingViewer.remove();
+  }
+
   const viewer = document.createElement('div');
   viewer.className = 'collection-viewer hidden';
   viewer.innerHTML = `

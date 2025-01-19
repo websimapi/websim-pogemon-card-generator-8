@@ -5,6 +5,8 @@ import { getAllCards } from './db.js';
 
 export function displayFilteredCards(cards, selectedTypes, filterMode) {
   const grid = document.querySelector('.collection-grid');
+  if (!grid) return;
+  
   grid.innerHTML = '';
   
   let filteredCards;
@@ -37,10 +39,21 @@ export function displayFilteredCards(cards, selectedTypes, filterMode) {
 }
 
 export async function showCollection() {
-  const viewer = createCollectionViewer();
+  let viewer = document.querySelector('.collection-viewer');
+  
+  if (!viewer) {
+    // Create the viewer if it doesn't exist
+    viewer = await createCollectionViewer();
+  }
+  
   const grid = viewer.querySelector('.collection-grid');
   const tabsContainer = viewer.querySelector('.collection-tabs');
   
+  if (!grid || !tabsContainer) {
+    console.error('Required collection elements not found');
+    return;
+  }
+
   try {
     const cards = await getAllCards();
     cards.sort((a, b) => b.timestamp - a.timestamp);
