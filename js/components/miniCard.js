@@ -14,6 +14,17 @@ export function createMiniCard(cardData, isPalaceView = false) {
   const primaryColor = getTypeColor(primaryType);
   const secondaryColor = getTypeColor(secondaryType);
   
+  // Different icons for Palace vs Flex
+  const buttonIcon = isPalaceView ? `
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 6h18V4H4c-1.1 0-2 .9-2 2v11H0v3h14v-3H4V6zm19 2h-6c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V9c0-.55-.45-1-1-1zm-1 9h-4v-7h4v7z"/>
+    </svg>
+  ` : `
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3zm3 13v3h-2v-3h2z"/>
+    </svg>
+  `;
+  
   miniCard.innerHTML = `
     <div class="mini-card-inner" style="background: linear-gradient(135deg, ${primaryColor}26, ${secondaryColor}26 70%)">
       <div class="delete-overlay">
@@ -22,9 +33,7 @@ export function createMiniCard(cardData, isPalaceView = false) {
         </svg>
       </div>
       <div class="palace-button" title="${isPalaceView ? 'Register to PoGeFlex' : 'Send to PoGePalace'}">
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3zm3 13v3h-2v-3h2z"/>
-        </svg>
+        ${buttonIcon}
       </div>
       <h3 class="mini-card-name">${cardData.name}</h3>
       <div class="mini-card-stats">
