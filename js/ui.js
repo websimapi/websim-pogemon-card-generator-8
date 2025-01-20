@@ -87,7 +87,7 @@ export async function createCollectionViewer() {
             type: pogemon.pogetype, // Map pogetype to type for display
             id: pogemon.id,
             imageUrl: pogemon.backupImageUrl || pogemon.imageUrl // Use backup URL if available
-          });
+          }, true); // Pass true for isPalaceView
           grid.appendChild(miniCard);
         });
 
@@ -101,7 +101,7 @@ export async function createCollectionViewer() {
                 type: pogemon.pogetype,
                 id: pogemon.id,
                 imageUrl: pogemon.backupImageUrl || pogemon.imageUrl
-              });
+              }, true); // Pass true for isPalaceView
               grid.appendChild(miniCard);
             });
           }
@@ -278,6 +278,84 @@ export async function createCollectionViewer() {
   });
 
   return viewer;
+}
+
+export async function handleRegisterToFlex(palaceCardData) {
+  const dialog = document.createElement('div');
+  dialog.className = 'confirm-dialog';
+  dialog.innerHTML = `
+    <h3>Register to PoGeFlex</h3>
+    <p>Would you like to add ${palaceCardData.name} to your PoGeFlex collection?</p>
+    <div class="confirm-dialog-buttons">
+      <button class="cancel">Cancel</button>
+      <button class="confirm">
+        Register
+        <span class="loading-spinner hidden"></span>
+      </button>
+    </div>
+  `;
+
+  document.body.appendChild(dialog);
+
+  try {
+    const result = await new Promise((resolve) => {
+      const cancelBtn = dialog.querySelector('.cancel');
+      const confirmBtn = dialog.querySelector('.confirm');
+      const spinner = dialog.querySelector('.loading-spinner');
+
+      cancelBtn.addEventListener('click', () => {
+        dialog.remove();
+        resolve(false);
+      });
+
+      confirmBtn.addEventListener('click', async () => {
+        try {
+          // Show loading state
+          confirmBtn.disabled = true;
+          spinner.classList.remove('hidden');
+
+          // Create a new card data object mapping palace data to flex format
+          const flexCardData = {
+            name: palaceCardData.name,
+            description: palaceCardData.description,
+            type: palaceCardData.pogetype,
+            height: palaceCardData.height,
+            weight: palaceCardData.weight,
+            imageUrl: palaceCardData.backupImageUrl || palaceCardData.imageUrl,
+            backupImageUrl: palaceCardData.backupImageUrl
+          };
+
+          // Save to local IndexDB
+          await saveCard(flexCardData);
+          
+          dialog.remove();
+          showToast(`${palaceCardData.name} was successfully registered to your PoGeFlex collection!`);
+          
+          // Refresh the collection view if in palace view
+          const viewer = document.querySelector('.collection-viewer');
+          if (viewer && viewer.querySelector('h2').textContent.includes('PoGePalace')) {
+            const palaceToggleBtn = viewer.querySelector('.palace-toggle-btn');
+            if (palaceToggleBtn) {
+              palaceToggleBtn.click(); // Switch to PoGeFlex view
+              setTimeout(() => palaceToggleBtn.click(), 100); // Switch back to palace view
+            }
+          }
+          
+          resolve(true);
+        } catch (error) {
+          console.error('Failed to register to PoGeFlex:', error);
+          showToast('Failed to register to PoGeFlex', true);
+          confirmBtn.disabled = false;
+          spinner.classList.add('hidden');
+        }
+      });
+    });
+
+    return result;
+  } catch (error) {
+    dialog.remove();
+    throw error;
+  }
 }
 
 export async function showImportDialog(totalCards) {
