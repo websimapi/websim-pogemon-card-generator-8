@@ -1,4 +1,4 @@
-import { showPalaceDialog, handleRegisterToFlex } from '../ui.js';
+import { showPalaceDialog, handleRegisterToFlex, setShowingPalace } from '../ui.js';
 import { loadCardToMain } from './card.js';
 import { getTypeIcon, getTypeColor } from '../utils.js';
 
@@ -68,26 +68,38 @@ export function createMiniCard(cardData, isPalaceView = false) {
       return;
     }
 
-    // Regular card click behavior - load card and reset collection viewer state
+    // Regular card click behavior
     if (!e.target.closest('.delete-overlay')) {
+      // Reset palace state when viewing a card
+      setShowingPalace(false); 
+      
+      // Load the card
       loadCardToMain(miniCard.cardData);
+      
+      // Hide collection viewer
       const viewer = document.querySelector('.collection-viewer');
       if (viewer) {
-        // Reset palace/flex state before hiding
-        const title = viewer.querySelector('h2');
+        // Reset UI elements
+        const palaceToggleBtn = viewer.querySelector('.palace-toggle-btn');
+        if (palaceToggleBtn) {
+          palaceToggleBtn.classList.remove('active');
+        }
+        
         const deleteToggle = viewer.querySelector('.delete-mode-toggle');
         const importBtn = viewer.querySelector('.import-btn');
         const exportBtn = viewer.querySelector('.export-btn');
-        const palaceToggleBtn = viewer.querySelector('.palace-toggle-btn');
         
-        // Reset UI elements
-        title.textContent = 'Your PoGeFlex Collection';
-        deleteToggle.style.display = '';
-        importBtn.style.display = '';
-        exportBtn.style.display = '';
-        palaceToggleBtn.classList.remove('active');
+        if (deleteToggle) deleteToggle.style.display = '';
+        if (importBtn) importBtn.style.display = '';
+        if (exportBtn) exportBtn.style.display = '';
         
-        // Hide the viewer
+        // Update title
+        const title = viewer.querySelector('h2');
+        if (title) {
+          title.textContent = 'Your PoGeFlex Collection';
+        }
+        
+        // Hide viewer
         viewer.classList.add('hidden');
       }
     }

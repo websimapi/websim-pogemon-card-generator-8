@@ -5,6 +5,12 @@ import { loadCardToMain } from './components/card.js';
 import { sendToPoGePalace } from './palace.js';
 import { displayFilteredCards } from './collection.js';
 
+let showingPalace = false;
+export const isShowingPalace = () => showingPalace;
+export const setShowingPalace = (value) => {
+  showingPalace = value;
+};
+
 export async function createCollectionViewer() {
   // First remove any existing viewer
   const existingViewer = document.querySelector('.collection-viewer');
@@ -61,7 +67,6 @@ export async function createCollectionViewer() {
   const fileInput = viewer.querySelector('.hidden-file-input');
   const palaceToggleBtn = viewer.querySelector('.palace-toggle-btn');
   let deleteMode = false;
-  let showingPalace = false;
 
   palaceToggleBtn.addEventListener('click', async () => {
     showingPalace = !showingPalace;
