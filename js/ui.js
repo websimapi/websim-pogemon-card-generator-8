@@ -129,6 +129,23 @@ export async function createCollectionViewer() {
     deleteToggle.classList.remove('active');
     const cards = viewer.querySelectorAll('.mini-card');
     cards.forEach(card => card.classList.remove('delete-mode'));
+    
+    // Reset to PoGeFlex view for next open
+    if (showingPalace) {
+      showingPalace = false;
+      palaceToggleBtn.classList.remove('active');
+      const title = viewer.querySelector('h2');
+      title.textContent = 'Your PoGeFlex Collection';
+      deleteToggle.style.display = '';
+      importBtn.style.display = '';
+      exportBtn.style.display = '';
+      
+      // Load PoGeFlex collection
+      getAllCards().then(cards => {
+        cards.sort((a, b) => b.timestamp - a.timestamp);
+        displayFilteredCards(cards, [], 'single');
+      });
+    }
   });
 
   deleteToggle.addEventListener('click', () => {
