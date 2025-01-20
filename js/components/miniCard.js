@@ -68,11 +68,26 @@ export function createMiniCard(cardData, isPalaceView = false) {
       return;
     }
 
-    // Regular card click behavior
+    // Regular card click behavior - load card and reset collection viewer state
     if (!e.target.closest('.delete-overlay')) {
       loadCardToMain(miniCard.cardData);
       const viewer = document.querySelector('.collection-viewer');
       if (viewer) {
+        // Reset palace/flex state before hiding
+        const title = viewer.querySelector('h2');
+        const deleteToggle = viewer.querySelector('.delete-mode-toggle');
+        const importBtn = viewer.querySelector('.import-btn');
+        const exportBtn = viewer.querySelector('.export-btn');
+        const palaceToggleBtn = viewer.querySelector('.palace-toggle-btn');
+        
+        // Reset UI elements
+        title.textContent = 'Your PoGeFlex Collection';
+        deleteToggle.style.display = '';
+        importBtn.style.display = '';
+        exportBtn.style.display = '';
+        palaceToggleBtn.classList.remove('active');
+        
+        // Hide the viewer
         viewer.classList.add('hidden');
       }
     }
