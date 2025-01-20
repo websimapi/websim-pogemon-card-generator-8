@@ -281,11 +281,22 @@ export async function createCollectionViewer() {
 }
 
 export async function handleRegisterToFlex(palaceCardData) {
+  // First check for duplicates
+  const existingCards = await getAllCards();
+  const isDuplicate = existingCards.some(card => 
+    card.name === palaceCardData.name &&
+    card.description === palaceCardData.description &&
+    (card.imageUrl === palaceCardData.backupImageUrl || card.imageUrl === palaceCardData.imageUrl)
+  );
+
   const dialog = document.createElement('div');
   dialog.className = 'confirm-dialog';
   dialog.innerHTML = `
     <h3>Register to PoGeFlex</h3>
     <p>Would you like to add ${palaceCardData.name} to your PoGeFlex collection?</p>
+    ${isDuplicate ? `<p style="color: #ff5252; font-size: 0.9em; margin-top: 8px;">
+      Note: You already have an exact copy of this Pogemon in your collection
+    </p>` : ''}
     <div class="confirm-dialog-buttons">
       <button class="cancel">Cancel</button>
       <button class="confirm">
@@ -329,7 +340,9 @@ export async function handleRegisterToFlex(palaceCardData) {
           await saveCard(flexCardData);
           
           dialog.remove();
-          showToast(`${palaceCardData.name} was successfully registered to your PoGeFlex collection!`);
+          showToast(`${palaceCardData.name} was successfully registered to your PoGeFlex collection!${
+            isDuplicate ? ' (Duplicate copy)' : ''
+          }`);
           
           // Refresh the collection view if in palace view
           const viewer = document.querySelector('.collection-viewer');
