@@ -28,6 +28,11 @@ export async function createCollectionViewer() {
             <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
           </svg>
         </button>
+        <button class="palace-toggle-btn" title="Toggle PoGePalace View">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3zm3 13v3h-2v-3h2z"/>
+          </svg>
+        </button>
         <input type="file" class="hidden-file-input" accept=".json">
       </div>
       <div class="collection-header-buttons">
@@ -54,7 +59,69 @@ export async function createCollectionViewer() {
   const exportBtn = viewer.querySelector('.export-btn');
   const importBtn = viewer.querySelector('.import-btn');
   const fileInput = viewer.querySelector('.hidden-file-input');
+  const palaceToggleBtn = viewer.querySelector('.palace-toggle-btn');
   let deleteMode = false;
+  let showingPalace = false;
+
+  palaceToggleBtn.addEventListener('click', async () => {
+    showingPalace = !showingPalace;
+    palaceToggleBtn.classList.toggle('active');
+    
+    const title = viewer.querySelector('h2');
+    const grid = viewer.querySelector('.collection-grid');
+    grid.innerHTML = '';
+
+    if (showingPalace) {
+      title.textContent = 'PoGePalace Collection';
+      deleteToggle.style.display = 'none'; // Hide delete toggle in palace view
+      importBtn.style.display = 'none';
+      exportBtn.style.display = 'none';
+      
+      try {
+        const pogepalace = new WebsimSocket();
+        const pogemons = await pogepalace.collection('pogemon').getList();
+        
+        pogemons.forEach(pogemon => {
+          const miniCard = createMiniCard({
+            ...pogemon,
+            type: pogemon.pogetype, // Map pogetype to type for display
+            id: pogemon.id,
+            imageUrl: pogemon.backupImageUrl || pogemon.imageUrl // Use backup URL if available
+          });
+          grid.appendChild(miniCard);
+        });
+
+        // Subscribe to real-time updates
+        pogepalace.collection('pogemon').subscribe((updatedPogemons) => {
+          if (showingPalace) { // Only update if still showing palace
+            grid.innerHTML = '';
+            updatedPogemons.forEach(pogemon => {
+              const miniCard = createMiniCard({
+                ...pogemon,
+                type: pogemon.pogetype,
+                id: pogemon.id,
+                imageUrl: pogemon.backupImageUrl || pogemon.imageUrl
+              });
+              grid.appendChild(miniCard);
+            });
+          }
+        });
+      } catch (error) {
+        console.error('Error loading PoGePalace collection:', error);
+        showToast('Failed to load PoGePalace collection', true);
+      }
+    } else {
+      title.textContent = 'Your PoGeFlex Collection';
+      deleteToggle.style.display = ''; // Show delete toggle in flex view
+      importBtn.style.display = '';
+      exportBtn.style.display = '';
+      
+      // Load local collection
+      const cards = await getAllCards();
+      cards.sort((a, b) => b.timestamp - a.timestamp);
+      displayFilteredCards(cards, [], 'single');
+    }
+  });
 
   closeBtn.addEventListener('click', () => {
     viewer.classList.add('hidden');

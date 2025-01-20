@@ -1680,3 +1680,52 @@ body {
     height: 18px;
   }
 }
+
+.palace-toggle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-left: 8px;
+}
+
+.palace-toggle-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: #666;
+  transition: all 0.2s ease;
+}
+
+.palace-toggle-btn:hover {
+  background: rgba(74, 108, 247, 0.1);
+}
+
+.palace-toggle-btn:hover svg {
+  fill: #4a6cf7;
+}
+
+.palace-toggle-btn.active {
+  background: rgba(74, 108, 247, 0.1);
+}
+
+.palace-toggle-btn.active svg {
+  fill: #4a6cf7;
+}
+
+@media (max-width: 480px) {
+  .palace-toggle-btn {
+    width: 32px;
+    height: 32px;
+  }
+  
+  .palace-toggle-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+}
